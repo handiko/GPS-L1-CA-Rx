@@ -50,7 +50,7 @@ blocks:
   id: variable
   parameters:
     comment: Path WITHOUT extension. Use forward slashes on Windows.
-    value: '"C:/Users/Handiko/Downloads/GPS-L1-2022-03-27"'
+    value: '"D:/IQ Recordings/GPS-L1-2022-03-27"'
   states:
     bus_sink: false
     bus_source: false
@@ -2230,7 +2230,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [40, 144.0]
+    coordinate: [24, 168.0]
     rotation: 0
     state: enabled
 - name: scale_ci16
@@ -2451,7 +2451,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [24, 532.0]
+    coordinate: [24, 540.0]
     rotation: 0
     state: disabled
 - name: tabs

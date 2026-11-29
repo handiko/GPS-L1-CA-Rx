@@ -75,7 +75,7 @@ class gps_l1_lab(gr.top_block, Qt.QWidget):
         ##################################################
         # Variables
         ##################################################
-        self.base_path = base_path = "C:/Users/Handiko/Downloads/GPS-L1-2022-03-27"
+        self.base_path = base_path = "D:/IQ Recordings/GPS-L1-2022-03-27"
         self.samp_rate = samp_rate = 2.048e6
         self.meta = meta = json.load(open(base_path + '.sigmf-meta'))
         self.decim = decim = 32
@@ -1163,8 +1163,8 @@ class gps_l1_lab(gr.top_block, Qt.QWidget):
         self.connect((self.trk1, 4), (self.dll, 1))
         self.connect((self.trk1, 5), (self.freq, 1))
         self.connect((self.trk1, 1), (self.nb1, 0))
-        self.connect((self.trk1, 3), (self.null_el, 1))
         self.connect((self.trk1, 2), (self.null_el, 0))
+        self.connect((self.trk1, 3), (self.null_el, 1))
         self.connect((self.trk2, 6), (self.cn0, 2))
         self.connect((self.trk2, 1), (self.const_p, 2))
         self.connect((self.trk2, 0), (self.dec_c2, 0))
@@ -1179,8 +1179,8 @@ class gps_l1_lab(gr.top_block, Qt.QWidget):
         self.connect((self.trk3, 4), (self.dll, 3))
         self.connect((self.trk3, 5), (self.freq, 3))
         self.connect((self.trk3, 1), (self.nb3, 0))
-        self.connect((self.trk3, 2), (self.null_el, 4))
         self.connect((self.trk3, 3), (self.null_el, 5))
+        self.connect((self.trk3, 2), (self.null_el, 4))
 
 
     def closeEvent(self, event):

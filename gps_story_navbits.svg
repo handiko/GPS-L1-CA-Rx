@@ -1,82 +1,161 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="470" viewBox="0 0 1180 470" font-family="DejaVu Sans, Arial, sans-serif">
-<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#374151"/></marker><marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#d97706"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker></defs>
-<rect width="1180" height="470" fill="#ffffff"/>
-<text x="20" y="30" font-size="17" font-weight="bold" fill="#111827">Inside gps_nav_bits: from 1 ms correlator dumps to tagged 50 bit/s data (all stock)</text>
-<rect x="20" y="55" width="940" height="395" rx="10" fill="#ecfdf5" fill-opacity="0.45" stroke="#059669" stroke-width="1.2" stroke-dasharray="6,4"/>
-<text x="30" y="73" font-size="12" font-weight="bold" fill="#059669">gps_nav_bits (hier block)</text>
-<rect x="40" y="160" width="110" height="60" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
-<text x="95.0" y="186.5" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#111827">P (1 kHz)</text>
-<text x="95.0" y="201.5" font-size="9.5" text-anchor="middle" fill="#374151">prompt dumps</text>
-<rect x="175" y="160" width="120" height="60" rx="6" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.4"/>
-<text x="235.0" y="186.5" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#111827">Moving Avg</text>
-<text x="235.0" y="201.5" font-size="9.5" text-anchor="middle" fill="#374151">length 20 (sum)</text>
-<text x="330" y="95" font-size="11.5" fill="#059669" text-anchor="start" font-weight="bold">bit sync: where are the 20 ms bit edges?</text>
-<rect x="330" y="105" width="90" height="50" rx="6" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.4"/>
-<text x="375.0" y="134.0" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#111827">Mag^2</text>
-<rect x="440" y="105" width="110" height="50" rx="6" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.4"/>
-<text x="495.0" y="126.5" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#111827">Stream to</text>
-<text x="495.0" y="141.5" font-size="9.0" text-anchor="middle" fill="#374151">Vector (20)</text>
-<rect x="570" y="105" width="110" height="50" rx="6" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.4"/>
-<text x="625.0" y="126.5" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#111827">Single Pole</text>
-<text x="625.0" y="141.5" font-size="9.0" text-anchor="middle" fill="#374151">IIR (vlen 20)</text>
-<rect x="700" y="105" width="90" height="50" rx="6" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.4"/>
-<text x="745.0" y="134.0" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#111827">Argmax</text>
-<rect x="810" y="105" width="130" height="50" rx="6" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.4"/>
-<text x="875.0" y="126.5" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#111827">Probe + Function</text>
-<text x="875.0" y="141.5" font-size="9.0" text-anchor="middle" fill="#374151">Probe (2 Hz)</text>
-<path d="M295,175 L310,175 L310,130 L328,130" fill="none" stroke="#374151" stroke-width="1.6"  marker-end="url(#a)"/>
-<path d="M420,130 L438,130" fill="none" stroke="#374151" stroke-width="1.6"  marker-end="url(#a)"/>
-<path d="M550,130 L568,130" fill="none" stroke="#374151" stroke-width="1.6"  marker-end="url(#a)"/>
-<path d="M680,130 L698,130" fill="none" stroke="#374151" stroke-width="1.6"  marker-end="url(#a)"/>
-<path d="M790,130 L808,130" fill="none" stroke="#374151" stroke-width="1.6"  marker-end="url(#a)"/>
-<text x="330" y="205" font-size="11.5" fill="#059669" text-anchor="start" font-weight="bold">bit detection: compare each bit with the previous one</text>
-<rect x="330" y="220" width="110" height="60" rx="6" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.4"/>
-<text x="385.0" y="246.5" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#111827">Keep 1 in 20</text>
-<text x="385.0" y="261.5" font-size="9.0" text-anchor="middle" fill="#374151">offset = bit_phase</text>
-<rect x="460" y="220" width="120" height="60" rx="6" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.4"/>
-<text x="520.0" y="246.5" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#111827">S(k) x conj</text>
-<text x="520.0" y="261.5" font-size="9.0" text-anchor="middle" fill="#374151">(S(k-1)) via Delay</text>
-<rect x="600" y="220" width="100" height="60" rx="6" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.4"/>
-<text x="650.0" y="246.5" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#111827">Re, x(-1)</text>
-<text x="650.0" y="261.5" font-size="9.0" text-anchor="middle" fill="#374151">&lt;0 = flip</text>
-<rect x="720" y="220" width="100" height="60" rx="6" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.4"/>
-<text x="770.0" y="246.5" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#111827">Binary</text>
-<text x="770.0" y="261.5" font-size="9.0" text-anchor="middle" fill="#374151">Slicer</text>
-<rect x="840" y="220" width="100" height="60" rx="6" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.4"/>
-<text x="890.0" y="246.5" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#111827">Diff</text>
-<text x="890.0" y="261.5" font-size="9.0" text-anchor="middle" fill="#374151">Encoder (mod 2)</text>
-<path d="M295,200 L310,200 L310,250 L328,250" fill="none" stroke="#374151" stroke-width="1.6"  marker-end="url(#a)"/>
-<path d="M875,155 L875,185 L385,185 L385,218" fill="none" stroke="#d97706" stroke-width="1.6" stroke-dasharray="6,4" marker-end="url(#m)"/>
-<text x="600" y="180" font-size="10.5" fill="#d97706">bit_phase variable</text>
-<path d="M440,250 L458,250" fill="none" stroke="#374151" stroke-width="1.6"  marker-end="url(#a)"/>
-<path d="M580,250 L598,250" fill="none" stroke="#374151" stroke-width="1.6"  marker-end="url(#a)"/>
-<path d="M700,250 L718,250" fill="none" stroke="#374151" stroke-width="1.6"  marker-end="url(#a)"/>
-<path d="M820,250 L838,250" fill="none" stroke="#374151" stroke-width="1.6"  marker-end="url(#a)"/>
-<rect x="600" y="330" width="160" height="60" rx="6" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.4"/>
-<text x="680.0" y="356.5" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#111827">Correlate Access</text>
-<text x="680.0" y="371.5" font-size="9.0" text-anchor="middle" fill="#374151">Code - Tag '10001011'</text>
-<rect x="780" y="330" width="160" height="60" rx="6" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.4"/>
-<text x="860.0" y="356.5" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#111827">Correlate Access</text>
-<text x="860.0" y="371.5" font-size="9.0" text-anchor="middle" fill="#374151">Code - Tag '01110100'</text>
-<path d="M890,280 L890,300 L680,300 L680,328" fill="none" stroke="#374151" stroke-width="1.6"  marker-end="url(#a)"/>
-<path d="M760,360 L778,360" fill="none" stroke="#374151" stroke-width="1.6"  marker-end="url(#a)"/>
-<rect x="330" y="330" width="230" height="60" rx="6" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.4"/>
-<text x="445.0" y="356.5" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#111827">soft: cos(phase change)</text>
-<text x="445.0" y="371.5" font-size="9.0" text-anchor="middle" fill="#374151">for the display only</text>
-<path d="M520,280 L520,310 L445,310 L445,328" fill="none" stroke="#374151" stroke-width="1.6"  marker-end="url(#a)"/>
-<rect x="990" y="300" width="170" height="90" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>
-<text x="1075.0" y="326.5" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#111827">Nav decoder (EPB)</text>
-<text x="1075.0" y="341.5" font-size="9.5" text-anchor="middle" fill="#374151">parity, frame sync,</text>
-<text x="1075.0" y="356.5" font-size="9.5" text-anchor="middle" fill="#374151">TOW, subframe ID,</text>
-<text x="1075.0" y="371.5" font-size="9.5" text-anchor="middle" fill="#374151">week -&gt; UTC</text>
-<path d="M940,360 L988,345" fill="none" stroke="#374151" stroke-width="1.6"  marker-end="url(#a)"/>
-<text x="944" y="338" font-size="10.5" fill="#374151">bits + tags</text>
-<rect x="990" y="110" width="170" height="140" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="1.4"/>
-<text x="1075.0" y="146.5" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#111827">Why differential?</text>
-<text x="1075.0" y="161.5" font-size="9.0" text-anchor="middle" fill="#374151">The FLL locks frequency,</text>
-<text x="1075.0" y="176.5" font-size="9.0" text-anchor="middle" fill="#374151">not phase, so P slowly</text>
-<text x="1075.0" y="191.5" font-size="9.0" text-anchor="middle" fill="#374151">rotates. Comparing a bit</text>
-<text x="1075.0" y="206.5" font-size="9.0" text-anchor="middle" fill="#374151">with the previous one</text>
-<text x="1075.0" y="221.5" font-size="9.0" text-anchor="middle" fill="#374151">ignores that rotation.</text>
-<path d="M150,190 L173,190" fill="none" stroke="#374151" stroke-width="1.6"  marker-end="url(#a)"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 860" width="1000" height="860" font-family="Helvetica, Arial, 'Liberation Sans', 'DejaVu Sans', sans-serif" role="img" aria-label="Inside gps_nav_bits: from 1 ms dumps to 50 bit/s data, all stock blocks"><title>Inside gps_nav_bits: from 1 ms dumps to 50 bit/s data, all stock blocks</title><defs><marker id="a" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,1 L10,5 L0,9 z" fill="#1b1b1b"/></marker><marker id="o" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,1 L10,5 L0,9" fill="none" stroke="#1b1b1b" stroke-width="1.4"/></marker><marker id="r" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,1 L10,5 L0,9 z" fill="#a3312a"/></marker><marker id="g" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,1 L10,5 L0,9 z" fill="#666666"/></marker></defs><rect width="100%" height="100%" fill="#ffffff"/>
+<text x="20.0" y="26.0" font-size="19" fill="#1b1b1b" font-weight="700" text-anchor="start" dominant-baseline="central">Inside gps_nav_bits: from 1 ms dumps to 50 bit/s data, all stock blocks</text>
+<text x="20.0" y="58.0" font-size="15" fill="#1b1b1b" font-weight="700" text-anchor="start" dominant-baseline="central">(a) The chain</text>
+<rect x="56.0" y="74.0" width="928.0" height="430.0" fill="none" stroke="#666666" stroke-width="1.0" stroke-dasharray="5 4"/>
+<text x="64.0" y="88.0" font-size="13" fill="#666666" font-weight="400" text-anchor="start" dominant-baseline="central" font-style="italic">gps_nav_bits (hier)</text>
+<text x="20.0" y="230.0" font-size="18" fill="#1b1b1b" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Times New Roman', Times, 'Liberation Serif', 'DejaVu Serif', serif" font-style="italic">P</text>
+<text x="20.0" y="252.0" font-size="12.5" fill="#666666" font-weight="400" text-anchor="start" dominant-baseline="central">1 kHz</text>
+<polyline points="36.0,230.0 78.0,230.0" fill="none" stroke="#1b1b1b" stroke-width="1.3" stroke-linejoin="round" marker-end="url(#a)"/>
+<rect x="80.0" y="200.0" width="70.0" height="60.0" fill="#ffffff" stroke="#1b1b1b" stroke-width="1.4"/>
+<text x="115.0" y="221.0" font-size="20" fill="#1b1b1b" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Times New Roman', Times, 'Liberation Serif', 'DejaVu Serif', serif" font-style="italic">Σ<tspan baseline-shift="sub" font-size="72%">20</tspan></text>
+<text x="115.0" y="243.0" font-size="13" fill="#666666" font-weight="400" text-anchor="middle" dominant-baseline="central">moving</text>
+<line x1="150.0" y1="230.0" x2="170.0" y2="230.0" stroke="#1b1b1b" stroke-width="1.3"/>
+<circle cx="170.0" cy="230.0" r="3.2" fill="#1b1b1b" stroke="#1b1b1b" stroke-width="1"/>
+<polyline points="170.0,230.0 170.0,150.0 196.0,150.0" fill="none" stroke="#1b1b1b" stroke-width="1.3" stroke-linejoin="round" marker-end="url(#a)"/>
+<polyline points="170.0,230.0 170.0,300.0 196.0,300.0" fill="none" stroke="#1b1b1b" stroke-width="1.3" stroke-linejoin="round" marker-end="url(#a)"/>
+<text x="196.0" y="110.0" font-size="13.5" fill="#666666" font-weight="700" text-anchor="start" dominant-baseline="central">bit sync: which of the 20 alignments has the most energy?</text>
+<rect x="198.0" y="124.0" width="60.0" height="52.0" fill="#ffffff" stroke="#1b1b1b" stroke-width="1.4"/>
+<text x="228.0" y="150.0" font-size="18" fill="#1b1b1b" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Times New Roman', Times, 'Liberation Serif', 'DejaVu Serif', serif" font-style="italic">| · |²</text>
+<polyline points="258.0,150.0 280.0,150.0" fill="none" stroke="#1b1b1b" stroke-width="1.3" stroke-linejoin="round" marker-end="url(#a)"/>
+<rect x="282.0" y="124.0" width="60.0" height="52.0" fill="#ffffff" stroke="#1b1b1b" stroke-width="1.4"/>
+<text x="312.0" y="141.0" font-size="17" fill="#1b1b1b" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Times New Roman', Times, 'Liberation Serif', 'DejaVu Serif', serif" font-style="italic">S/P</text>
+<text x="312.0" y="163.0" font-size="13" fill="#666666" font-weight="400" text-anchor="middle" dominant-baseline="central">20</text>
+<polyline points="342.0,150.0 364.0,150.0" fill="none" stroke="#1b1b1b" stroke-width="1.3" stroke-linejoin="round" marker-end="url(#a)"/>
+<rect x="366.0" y="124.0" width="108.0" height="52.0" fill="#ffffff" stroke="#1b1b1b" stroke-width="1.4"/>
+<text x="420.0" y="141.0" font-size="13.5" fill="#1b1b1b" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Times New Roman', Times, 'Liberation Serif', 'DejaVu Serif', serif" font-style="italic">α / (1 − (1−α)z<tspan baseline-shift="super" font-size="72%">−1</tspan>)</text>
+<text x="420.0" y="163.0" font-size="13" fill="#666666" font-weight="400" text-anchor="middle" dominant-baseline="central">per alignment</text>
+<polyline points="474.0,150.0 498.0,150.0" fill="none" stroke="#1b1b1b" stroke-width="1.3" stroke-linejoin="round" marker-end="url(#a)"/>
+<circle cx="486.0" cy="150.0" r="2.4" fill="#1b1b1b" stroke="#1b1b1b" stroke-width="1"/>
+<rect x="500.0" y="124.0" width="74.0" height="52.0" fill="#ffffff" stroke="#1b1b1b" stroke-width="1.4"/>
+<text x="537.0" y="150.0" font-size="15" fill="#1b1b1b" font-weight="400" text-anchor="middle" dominant-baseline="central">argmax</text>
+<polyline points="574.0,150.0 596.0,150.0" fill="none" stroke="#1b1b1b" stroke-width="1.3" stroke-linejoin="round" marker-end="url(#a)"/>
+<rect x="598.0" y="124.0" width="78.0" height="52.0" fill="#ffffff" stroke="#1b1b1b" stroke-width="1.4"/>
+<text x="637.0" y="140.0" font-size="15" fill="#1b1b1b" font-weight="400" text-anchor="middle" dominant-baseline="central">probe</text>
+<text x="637.0" y="161.0" font-size="13" fill="#666666" font-weight="400" text-anchor="middle" dominant-baseline="central">2 Hz</text>
+<polyline points="486.0,150.0 486.0,214.0 714.0,214.0" fill="none" stroke="#1b1b1b" stroke-width="1.3" stroke-linejoin="round" marker-end="url(#a)"/>
+<rect x="716.0" y="192.0" width="120.0" height="44.0" fill="#ffffff" stroke="#1b1b1b" stroke-width="1.4"/>
+<text x="776.0" y="214.0" font-size="14" fill="#1b1b1b" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Times New Roman', Times, 'Liberation Serif', 'DejaVu Serif', serif" font-style="italic">10 log<tspan baseline-shift="sub" font-size="72%">10</tspan>(1 + ·)</text>
+<polyline points="836.0,214.0 918.0,214.0" fill="none" stroke="#1b1b1b" stroke-width="1.3" stroke-linejoin="round" marker-end="url(#a)"/>
+<text x="924.0" y="206.0" font-size="13.5" fill="#1b1b1b" font-weight="400" text-anchor="start" dominant-baseline="central">bit-sync</text>
+<text x="924.0" y="224.0" font-size="13.5" fill="#1b1b1b" font-weight="400" text-anchor="start" dominant-baseline="central">plot</text>
+<polyline points="676.0,150.0 700.0,150.0 700.0,250.0 236.0,250.0 236.0,272.0" fill="none" stroke="#1b1b1b" stroke-width="1.3" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#o)"/>
+<text x="560.0" y="262.0" font-size="12.5" fill="#666666" font-weight="400" text-anchor="middle" dominant-baseline="central">GRC variable bit_phase (Function Probe)</text>
+<text x="196.0" y="340.0" font-size="1" fill="#1b1b1b" font-weight="400" text-anchor="start" dominant-baseline="central"></text>
+<rect x="198.0" y="274.0" width="76.0" height="52.0" fill="#ffffff" stroke="#1b1b1b" stroke-width="1.4"/>
+<text x="236.0" y="291.0" font-size="18" fill="#1b1b1b" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Times New Roman', Times, 'Liberation Serif', 'DejaVu Serif', serif" font-style="italic">↓20</text>
+<text x="236.0" y="313.0" font-size="13" fill="#666666" font-weight="400" text-anchor="middle" dominant-baseline="central">offset</text>
+<line x1="274.0" y1="300.0" x2="296.0" y2="300.0" stroke="#1b1b1b" stroke-width="1.3"/>
+<text x="286.0" y="285.0" font-size="15" fill="#1b1b1b" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Times New Roman', Times, 'Liberation Serif', 'DejaVu Serif', serif" font-style="italic">S<tspan baseline-shift="sub" font-size="72%">k</tspan></text>
+<circle cx="296.0" cy="300.0" r="3.2" fill="#1b1b1b" stroke="#1b1b1b" stroke-width="1"/>
+<polyline points="296.0,300.0 378.0,300.0" fill="none" stroke="#1b1b1b" stroke-width="1.3" stroke-linejoin="round" marker-end="url(#a)"/>
+<polyline points="296.0,300.0 296.0,380.0 316.0,380.0" fill="none" stroke="#1b1b1b" stroke-width="1.3" stroke-linejoin="round" marker-end="url(#a)"/>
+<rect x="318.0" y="360.0" width="48.0" height="40.0" fill="#ffffff" stroke="#1b1b1b" stroke-width="1.4"/>
+<text x="342.0" y="380.0" font-size="16" fill="#1b1b1b" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Times New Roman', Times, 'Liberation Serif', 'DejaVu Serif', serif" font-style="italic">z<tspan baseline-shift="super" font-size="72%">−1</tspan></text>
+<rect x="380.0" y="360.0" width="56.0" height="40.0" fill="#ffffff" stroke="#1b1b1b" stroke-width="1.4"/>
+<text x="408.0" y="380.0" font-size="15" fill="#1b1b1b" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Times New Roman', Times, 'Liberation Serif', 'DejaVu Serif', serif" font-style="italic">( · )*</text>
+<polyline points="366.0,380.0 378.0,380.0" fill="none" stroke="#1b1b1b" stroke-width="1.3" stroke-linejoin="round" marker-end="url(#a)"/>
+<circle cx="394.0" cy="300.0" r="15" fill="#ffffff" stroke="#1b1b1b" stroke-width="1.4"/>
+<line x1="384.7" y1="290.7" x2="403.3" y2="309.3" stroke="#1b1b1b" stroke-width="1.3"/>
+<line x1="384.7" y1="309.3" x2="403.3" y2="290.7" stroke="#1b1b1b" stroke-width="1.3"/>
+<polyline points="408.0,360.0 408.0,330.0" fill="none" stroke="#1b1b1b" stroke-width="1.3" stroke-linejoin="round" marker-end="url(#a)"/>
+<line x1="408.0" y1="330.0" x2="394.0" y2="316.0" stroke="#1b1b1b" stroke-width="1.3"/>
+<polyline points="409.0,300.0 430.0,300.0" fill="none" stroke="#1b1b1b" stroke-width="1.3" stroke-linejoin="round" marker-end="url(#a)"/>
+<rect x="432.0" y="278.0" width="56.0" height="44.0" fill="#ffffff" stroke="#1b1b1b" stroke-width="1.4"/>
+<text x="460.0" y="300.0" font-size="16" fill="#1b1b1b" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Times New Roman', Times, 'Liberation Serif', 'DejaVu Serif', serif" font-style="italic">Re{·}</text>
+<polyline points="488.0,300.0 508.0,300.0" fill="none" stroke="#1b1b1b" stroke-width="1.3" stroke-linejoin="round" marker-end="url(#a)"/>
+<circle cx="498.0" cy="300.0" r="2.4" fill="#1b1b1b" stroke="#1b1b1b" stroke-width="1"/>
+<rect x="510.0" y="278.0" width="52.0" height="44.0" fill="#ffffff" stroke="#1b1b1b" stroke-width="1.4"/>
+<text x="536.0" y="300.0" font-size="15" fill="#1b1b1b" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Times New Roman', Times, 'Liberation Serif', 'DejaVu Serif', serif" font-style="italic">× −1</text>
+<polyline points="562.0,300.0 582.0,300.0" fill="none" stroke="#1b1b1b" stroke-width="1.3" stroke-linejoin="round" marker-end="url(#a)"/>
+<rect x="584.0" y="274.0" width="56.0" height="52.0" fill="#ffffff" stroke="#1b1b1b" stroke-width="1.4"/>
+<polyline points="594.0,312.0 612.0,312.0 612.0,288.0 630.0,288.0" fill="none" stroke="#1b1b1b" stroke-width="1.3" stroke-linejoin="round"/>
+<polyline points="640.0,300.0 664.0,300.0" fill="none" stroke="#1b1b1b" stroke-width="1.3" stroke-linejoin="round" marker-end="url(#a)"/>
+<circle cx="680.0" cy="300.0" r="14" fill="#ffffff" stroke="#1b1b1b" stroke-width="1.4"/>
+<line x1="671.0" y1="300.0" x2="689.0" y2="300.0" stroke="#1b1b1b" stroke-width="1.3"/>
+<line x1="680.0" y1="291.0" x2="680.0" y2="309.0" stroke="#1b1b1b" stroke-width="1.3"/>
+<line x1="694.0" y1="300.0" x2="712.0" y2="300.0" stroke="#1b1b1b" stroke-width="1.3"/>
+<circle cx="712.0" cy="300.0" r="2.4" fill="#1b1b1b" stroke="#1b1b1b" stroke-width="1"/>
+<rect x="656.0" y="344.0" width="48.0" height="36.0" fill="#ffffff" stroke="#1b1b1b" stroke-width="1.4"/>
+<text x="680.0" y="362.0" font-size="15" fill="#1b1b1b" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Times New Roman', Times, 'Liberation Serif', 'DejaVu Serif', serif" font-style="italic">z<tspan baseline-shift="super" font-size="72%">−1</tspan></text>
+<polyline points="712.0,300.0 712.0,362.0 704.0,362.0" fill="none" stroke="#1b1b1b" stroke-width="1.3" stroke-linejoin="round" marker-end="url(#a)"/>
+<polyline points="656.0,362.0 640.0,362.0 640.0,334.0 672.0,334.0 676.0,314.0" fill="none" stroke="#1b1b1b" stroke-width="1.3" stroke-linejoin="round"/>
+<polyline points="672.0,334.0 677.0,315.0" fill="none" stroke="#1b1b1b" stroke-width="1.3" stroke-linejoin="round" marker-end="url(#a)"/>
+<text x="684.0" y="398.0" font-size="12.5" fill="#666666" font-weight="400" text-anchor="middle" dominant-baseline="central" font-style="italic">Differential Encoder</text>
+<polyline points="712.0,300.0 742.0,300.0" fill="none" stroke="#1b1b1b" stroke-width="1.3" stroke-linejoin="round" marker-end="url(#a)"/>
+<rect x="744.0" y="274.0" width="170.0" height="52.0" fill="#ffffff" stroke="#1b1b1b" stroke-width="1.4"/>
+<text x="829.0" y="290.0" font-size="14.5" fill="#1b1b1b" font-weight="400" text-anchor="middle" dominant-baseline="central">tag 10001011</text>
+<text x="829.0" y="311.0" font-size="13" fill="#666666" font-weight="400" text-anchor="middle" dominant-baseline="central">and 01110100</text>
+<polyline points="914.0,300.0 918.0,300.0" fill="none" stroke="#1b1b1b" stroke-width="1.3" stroke-linejoin="round" marker-end="url(#a)"/>
+<text x="924.0" y="291.0" font-size="13.5" fill="#1b1b1b" font-weight="400" text-anchor="start" dominant-baseline="central">bits +</text>
+<text x="924.0" y="309.0" font-size="13.5" fill="#1b1b1b" font-weight="400" text-anchor="start" dominant-baseline="central">tags</text>
+<polyline points="498.0,300.0 498.0,430.0 578.0,430.0" fill="none" stroke="#1b1b1b" stroke-width="1.3" stroke-linejoin="round" marker-end="url(#a)"/>
+<rect x="580.0" y="406.0" width="210.0" height="48.0" fill="#ffffff" stroke="#1b1b1b" stroke-width="1.4"/>
+<text x="685.0" y="430.0" font-size="15" fill="#1b1b1b" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Times New Roman', Times, 'Liberation Serif', 'DejaVu Serif', serif" font-style="italic">÷ (|S<tspan baseline-shift="sub" font-size="72%">k</tspan>| |S<tspan baseline-shift="sub" font-size="72%">k−1</tspan>| + ε)</text>
+<polyline points="790.0,430.0 918.0,430.0" fill="none" stroke="#1b1b1b" stroke-width="1.3" stroke-linejoin="round" marker-end="url(#a)"/>
+<text x="924.0" y="421.0" font-size="13.5" fill="#1b1b1b" font-weight="400" text-anchor="start" dominant-baseline="central">cos Δφ</text>
+<text x="924.0" y="439.0" font-size="13.5" fill="#1b1b1b" font-weight="400" text-anchor="start" dominant-baseline="central">(soft)</text>
+<text x="236.0" y="336.0" font-size="12.5" fill="#666666" font-weight="400" text-anchor="middle" dominant-baseline="central" font-style="italic">Keep 1 in 20</text>
+<text x="612.0" y="342.0" font-size="12.5" fill="#666666" font-weight="400" text-anchor="middle" dominant-baseline="central" font-style="italic">Binary Slicer</text>
+<text x="829.0" y="342.0" font-size="12.5" fill="#666666" font-weight="400" text-anchor="middle" dominant-baseline="central" font-style="italic">Correlate Access Code – Tag ×2</text>
+<text x="829.0" y="266.0" font-size="1" fill="#1b1b1b" font-weight="400" text-anchor="start" dominant-baseline="central"></text>
+<text x="115.0" y="282.0" font-size="12.5" fill="#666666" font-weight="400" text-anchor="middle" dominant-baseline="central" font-style="italic">Moving Average</text>
+<text x="420.0" y="92.0" font-size="1" fill="#1b1b1b" font-weight="400" text-anchor="start" dominant-baseline="central"></text>
+<text x="520.0" y="484.0" font-size="13.5" fill="#1b1b1b" font-weight="400" text-anchor="middle" dominant-baseline="central">Each bit is compared with the previous one: positive real part = same bit, negative = flipped.</text>
+<text x="20.0" y="548.0" font-size="15" fill="#1b1b1b" font-weight="700" text-anchor="start" dominant-baseline="central">(b) The bit-sync plot, measured: the four PLL channels of the lab on the test recording (last 4 s)</text>
+<clipPath id="c1"><rect x="110.0" y="579.0" width="520.0" height="212.0"/></clipPath>
+<line x1="110.0" y1="790.0" x2="630.0" y2="790.0" stroke="#e6e6e6" stroke-width="1"/>
+<line x1="110.0" y1="743.3" x2="630.0" y2="743.3" stroke="#e6e6e6" stroke-width="1"/>
+<line x1="110.0" y1="696.7" x2="630.0" y2="696.7" stroke="#e6e6e6" stroke-width="1"/>
+<line x1="110.0" y1="650.0" x2="630.0" y2="650.0" stroke="#e6e6e6" stroke-width="1"/>
+<line x1="110.0" y1="603.3" x2="630.0" y2="603.3" stroke="#e6e6e6" stroke-width="1"/>
+<line x1="110.0" y1="790.0" x2="630.0" y2="790.0" stroke="#1b1b1b" stroke-width="1.2"/>
+<line x1="110.0" y1="580.0" x2="110.0" y2="790.0" stroke="#1b1b1b" stroke-width="1.2"/>
+<line x1="110.0" y1="790.0" x2="110.0" y2="795.0" stroke="#1b1b1b" stroke-width="1.1"/>
+<text x="110.0" y="807.0" font-size="13" fill="#1b1b1b" font-weight="400" text-anchor="middle" dominant-baseline="central">0</text>
+<line x1="164.7" y1="790.0" x2="164.7" y2="795.0" stroke="#1b1b1b" stroke-width="1.1"/>
+<text x="164.7" y="807.0" font-size="13" fill="#1b1b1b" font-weight="400" text-anchor="middle" dominant-baseline="central">2</text>
+<line x1="219.5" y1="790.0" x2="219.5" y2="795.0" stroke="#1b1b1b" stroke-width="1.1"/>
+<text x="219.5" y="807.0" font-size="13" fill="#1b1b1b" font-weight="400" text-anchor="middle" dominant-baseline="central">4</text>
+<line x1="274.2" y1="790.0" x2="274.2" y2="795.0" stroke="#1b1b1b" stroke-width="1.1"/>
+<text x="274.2" y="807.0" font-size="13" fill="#1b1b1b" font-weight="400" text-anchor="middle" dominant-baseline="central">6</text>
+<line x1="328.9" y1="790.0" x2="328.9" y2="795.0" stroke="#1b1b1b" stroke-width="1.1"/>
+<text x="328.9" y="807.0" font-size="13" fill="#1b1b1b" font-weight="400" text-anchor="middle" dominant-baseline="central">8</text>
+<line x1="383.7" y1="790.0" x2="383.7" y2="795.0" stroke="#1b1b1b" stroke-width="1.1"/>
+<text x="383.7" y="807.0" font-size="13" fill="#1b1b1b" font-weight="400" text-anchor="middle" dominant-baseline="central">10</text>
+<line x1="438.4" y1="790.0" x2="438.4" y2="795.0" stroke="#1b1b1b" stroke-width="1.1"/>
+<text x="438.4" y="807.0" font-size="13" fill="#1b1b1b" font-weight="400" text-anchor="middle" dominant-baseline="central">12</text>
+<line x1="493.2" y1="790.0" x2="493.2" y2="795.0" stroke="#1b1b1b" stroke-width="1.1"/>
+<text x="493.2" y="807.0" font-size="13" fill="#1b1b1b" font-weight="400" text-anchor="middle" dominant-baseline="central">14</text>
+<line x1="547.9" y1="790.0" x2="547.9" y2="795.0" stroke="#1b1b1b" stroke-width="1.1"/>
+<text x="547.9" y="807.0" font-size="13" fill="#1b1b1b" font-weight="400" text-anchor="middle" dominant-baseline="central">16</text>
+<line x1="602.6" y1="790.0" x2="602.6" y2="795.0" stroke="#1b1b1b" stroke-width="1.1"/>
+<text x="602.6" y="807.0" font-size="13" fill="#1b1b1b" font-weight="400" text-anchor="middle" dominant-baseline="central">18</text>
+<line x1="105.0" y1="790.0" x2="110.0" y2="790.0" stroke="#1b1b1b" stroke-width="1.1"/>
+<text x="101.0" y="790.0" font-size="13" fill="#1b1b1b" font-weight="400" text-anchor="end" dominant-baseline="central">−4</text>
+<line x1="105.0" y1="743.3" x2="110.0" y2="743.3" stroke="#1b1b1b" stroke-width="1.1"/>
+<text x="101.0" y="743.3" font-size="13" fill="#1b1b1b" font-weight="400" text-anchor="end" dominant-baseline="central">−3</text>
+<line x1="105.0" y1="696.7" x2="110.0" y2="696.7" stroke="#1b1b1b" stroke-width="1.1"/>
+<text x="101.0" y="696.7" font-size="13" fill="#1b1b1b" font-weight="400" text-anchor="end" dominant-baseline="central">−2</text>
+<line x1="105.0" y1="650.0" x2="110.0" y2="650.0" stroke="#1b1b1b" stroke-width="1.1"/>
+<text x="101.0" y="650.0" font-size="13" fill="#1b1b1b" font-weight="400" text-anchor="end" dominant-baseline="central">−1</text>
+<line x1="105.0" y1="603.3" x2="110.0" y2="603.3" stroke="#1b1b1b" stroke-width="1.1"/>
+<text x="101.0" y="603.3" font-size="13" fill="#1b1b1b" font-weight="400" text-anchor="end" dominant-baseline="central">0</text>
+<text x="370.0" y="829.0" font-size="14" fill="#1b1b1b" font-weight="400" text-anchor="middle" dominant-baseline="central">alignment of the 20 ms window (ms)</text>
+<text x="64.0" y="685.0" font-size="14" fill="#1b1b1b" font-weight="400" text-anchor="middle" dominant-baseline="central" transform="rotate(-90 64.0 685.0)">energy (dB)</text>
+<polyline points="110.0,733.3 137.4,736.3 164.7,735.8 192.1,730.7 219.5,722.1 246.8,710.8 274.2,696.8 301.6,680.1 328.9,662.2 356.3,642.7 383.7,623.0 411.1,603.3 438.4,614.7 465.8,634.1 493.2,653.0 520.5,670.9 547.9,688.1 575.3,703.0 602.6,715.2 630.0,724.8" fill="none" stroke="#1b1b1b" stroke-width="2.0" stroke-linejoin="round" clip-path="url(#c1)"/>
+<polyline points="110.0,703.5 137.4,699.1 164.7,692.5 192.1,684.7 219.5,674.4 246.8,662.3 274.2,648.6 301.6,635.0 328.9,619.1 356.3,603.3 383.7,616.7 411.1,632.3 438.4,646.9 465.8,660.4 493.2,673.2 520.5,684.2 547.9,692.7 575.3,699.6 602.6,703.2 630.0,704.7" fill="none" stroke="#1b1b1b" stroke-width="1.4" stroke-linejoin="round" stroke-dasharray="7 4" clip-path="url(#c1)"/>
+<polyline points="110.0,625.4 137.4,644.5 164.7,663.1 192.1,680.8 219.5,697.1 246.8,710.5 274.2,720.6 301.6,727.5 328.9,731.3 356.3,730.9 383.7,726.7 411.1,719.1 438.4,708.4 465.8,693.8 493.2,677.7 520.5,660.1 547.9,641.3 575.3,622.6 602.6,603.3 630.0,605.2" fill="none" stroke="#666666" stroke-width="1.6" stroke-linejoin="round" clip-path="url(#c1)"/>
+<polyline points="110.0,642.5 137.4,623.1 164.7,603.3 192.1,609.2 219.5,628.2 246.8,647.8 274.2,665.4 301.6,681.1 328.9,695.1 356.3,708.5 383.7,718.8 411.1,725.1 438.4,728.1 465.8,727.3 493.2,722.7 520.5,715.2 547.9,704.5 575.3,690.6 602.6,674.8 630.0,658.6" fill="none" stroke="#a3312a" stroke-width="1.6" stroke-linejoin="round" clip-path="url(#c1)"/>
+<line x1="660.0" y1="610.0" x2="696.0" y2="610.0" stroke="#1b1b1b" stroke-width="2.0"/>
+<text x="704.0" y="610.0" font-size="13.5" fill="#1b1b1b" font-weight="400" text-anchor="start" dominant-baseline="central">ch0</text>
+<line x1="660.0" y1="634.0" x2="696.0" y2="634.0" stroke="#1b1b1b" stroke-width="1.4" stroke-dasharray="7 4"/>
+<text x="704.0" y="634.0" font-size="13.5" fill="#1b1b1b" font-weight="400" text-anchor="start" dominant-baseline="central">ch1</text>
+<line x1="660.0" y1="658.0" x2="696.0" y2="658.0" stroke="#666666" stroke-width="1.6"/>
+<text x="704.0" y="658.0" font-size="13.5" fill="#1b1b1b" font-weight="400" text-anchor="start" dominant-baseline="central">ch2</text>
+<line x1="660.0" y1="682.0" x2="696.0" y2="682.0" stroke="#a3312a" stroke-width="1.6"/>
+<text x="704.0" y="682.0" font-size="13.5" fill="#1b1b1b" font-weight="400" text-anchor="start" dominant-baseline="central">ch3</text>
+<text x="660.0" y="724.0" font-size="13.5" fill="#1b1b1b" font-weight="400" text-anchor="start" dominant-baseline="central">One peak per channel, at its bit edge</text>
+<text x="660.0" y="744.0" font-size="13.5" fill="#1b1b1b" font-weight="400" text-anchor="start" dominant-baseline="central">(11, 9, 18 and 2 ms). Only windows that</text>
+<text x="660.0" y="764.0" font-size="13.5" fill="#1b1b1b" font-weight="400" text-anchor="start" dominant-baseline="central">straddle a real flip lose energy, so the</text>
+<text x="660.0" y="784.0" font-size="13.5" fill="#1b1b1b" font-weight="400" text-anchor="start" dominant-baseline="central">tent is shallow, about 3 dB deep at best.</text>
 </svg>

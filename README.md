@@ -1,6 +1,6 @@
 # Digging GPS Out of the Noise with an RTL-SDR and GNU Radio
 
-*A long, honest walkthrough of my GPS L1 C/A lab: how a cheap dongle, an active antenna, and a pile of GNU Radio blocks can find satellites you cannot see, lock onto them, and read the time they are broadcasting.*
+*A long, honest walkthrough of my GPS L1 C/A lab: how a cheap dongle, an active antenna and a pile of GNU Radio blocks can find satellites you cannot see, lock onto them, and read the time they are broadcasting.*
 
 [Code repo here](https://github.com/handiko/GPS-L1-CA-Rx)
 
@@ -64,7 +64,7 @@ Here is the whole lab on one page:
 
 ![The whole lab](gps_story_overview.svg)
 
-Green boxes are hier blocks (a sub-flowgraph made of stock blocks), red boxes are Python, blue ones are plain stock blocks, grey ones are displays. Keep this picture in mind; the rest of the story walks through it from left to right and top to bottom.
+Plain boxes are stock blocks, double-bordered boxes are Python (EPBs), dashed frames are hier blocks (a sub-flowgraph made of stock blocks), and grey boxes are displays. Solid arrows are streams; dashed arrows are messages. Keep this picture in mind; the rest of the story walks through it from left to right and top to bottom.
 
 ---
 
@@ -86,7 +86,7 @@ where $\tau$ is how far the code is shifted (the *code phase*), $f_D$ is the fre
 
 Here is what the three layers look like:
 
-![Signal structure](gps_signal_structure.svg)
+![Signal structure](gps_story_signal_structure.svg)
 
 The top plot is one 20 ms data bit. The middle is 48 chips of PRN 3's code. The bottom is what's actually transmitted: the code, with every chip inverted from the moment the data bit flips.
 
@@ -98,13 +98,13 @@ Now the bad news. The spec guarantees only −128.5 dBm at the antenna. My dongl
 
 The GPS community prefers to talk in **C/N0** (carrier-to-noise density, in dB-Hz), because it doesn't depend on which bandwidth you happen to look in. A healthy satellite under open sky is around 42–48 dB-Hz. To get the SNR in a bandwidth $B$, you just subtract $10\log_{10} B$:
 
-![SNR in different bandwidths](gps_snr_ladder.svg)
+![SNR in different bandwidths](gps_story_snr_ladder.svg)
 
 The same 45 dB-Hz satellite is −18 dB in the raw 2 MHz stream, but +15 dB once it's squeezed into 1 kHz. That squeezing is the whole trick.
 
 You might think: fine, just use a narrower display. Zoom the waterfall down to 1 kHz bins. Sadly no. The spreading has smeared the satellite's power over a 2 MHz-wide hump, so any 1 kHz slice holds only a thousandth of it, while holding a full 1 kHz worth of noise. Narrowing the view can't help. The signal has to be *concentrated* first.
 
-![Spreading the spectrum](gps_spreading_spectrum.svg)
+![Spreading the spectrum](gps_story_spreading_spectrum.svg)
 
 On the left, the 50 bit/s data alone would stand 28 dB above the noise density, in a band about 100 Hz wide. On the right, multiplied by the code, the same power is spread over a band 20,000 times wider, and its peak density sits 15 dB *under* the noise. Same sand, raked flat.
 
@@ -133,9 +133,9 @@ The numerical version of "squeeze into a narrow band" is "add up a lot of sample
 
 So the SNR after summing is $N A^2/\sigma^2 = (C/N_0)\cdot T$. At 45 dB-Hz and $T = 1$ ms, that's $10^{4.5}\times 10^{-3} \approx 32$, or +15 dB. Here is that race, computed sample by sample:
 
-![Despreading in the time domain](gps_despread_time.svg)
+![Despreading in the time domain](gps_story_despread_time.svg)
 
-Look at the bottom panel. With the right code correctly lined up (blue), the running sum climbs steadily to about 240. With the right code but 300 chips out of step (orange), or with a different satellite's code (purple), the sum just wanders around inside the grey noise envelope. That climbing blue line is despreading. Everything else in this receiver exists to keep that line climbing.
+Look at the bottom panel. With the right code correctly lined up (thick black), the running sum climbs steadily to about 240. With the right code but 300 chips out of step (grey), or with a different satellite's code (dotted), the sum just wanders around inside the shaded noise envelope. That climbing black line is despreading. Everything else in this receiver exists to keep that line climbing.
 
 (You'll see two "processing gain" numbers quoted for GPS, and both are right. **30.1 dB** is $10\log_{10}(1023)$: chips per correlation period, the textbook figure. **33.1 dB** is what *my* receiver gains between its raw 2.048 MHz stream and the 1 ms sum. The extra 3 dB is because the RTL samples more noise bandwidth than the 1.023 Mchip/s signal really needs.)
 
@@ -143,7 +143,7 @@ Look at the bottom panel. With the right code correctly lined up (blue), the run
 
 The cancellation only works if my copy of the code is within about half a chip (half a microsecond!) of the incoming one:
 
-![Correlation](gps_correlation.svg)
+![Correlation](gps_story_correlation.svg)
 
 On the left is the famous correlation **triangle**: perfectly aligned gives 100%, half a chip off gives 50% (−6 dB), and one chip or more gives essentially nothing. On the right is every one of the 1023 possible code phases. There is exactly one spike, and the rest is tiny. Gold codes are designed so that a code matched against itself at the wrong shift, or against another satellite's code at any shift, only ever gives −1, −65 or +63 out of 1023. The worst case is −23.9 dB.
 
@@ -151,7 +151,7 @@ That second property is what lets 30-odd satellites share one frequency. It's **
 
 The frequency has to be right too. If my copy is off by 1 kHz, the phase spins one full turn during each 1 ms sum and cancels itself out:
 
-![Doppler loss](gps_doppler_loss.svg)
+![Doppler loss](gps_story_doppler_loss.svg)
 
 So, before anything despreads, I need **two numbers per satellite: the code phase and the Doppler.** Finding them is acquisition.
 
@@ -181,11 +181,11 @@ $$\Big|\text{IFFT}\big(\text{FFT}(x\, e^{-j2\pi m n/N}) \cdot C^*\big)\Big| = \B
 
 Rolling an array is free. The Doppler search becomes "change the taps of a stock Multiply block". For the half-kHz bins I run a second, identical branch with a fixed −500 Hz mixer in front. Two branches × 21 rolls = 42 Doppler bins.
 
-Here is the inside of one branch:
+Here is the inside of one branch, and the trick drawn out:
 
 ![Acquisition branch](gps_story_acq.svg)
 
-Everything in the green box is stock: Signal Source, Multiply, Stream to Vector, FFT, Multiply (by the taps), FFT (reverse), Complex to Mag², Integrate. Two outputs come out, and both are probes: one single 1 ms correlation, and the sum of 20 of them.
+Everything in the dashed frame is stock: Signal Source (the fₒ oscillator), Multiply, Stream to Vector, FFT, Multiply (by the taps), FFT (reverse), Complex to Mag², Integrate. Two outputs come out, and both are probes: one single 1 ms correlation, and the sum of 20 of them.
 
 ### Why sum 20 milliseconds?
 
@@ -205,16 +205,16 @@ The interesting problem was how the decider knows *which* PRN and Doppler each r
 
 A PRN counts as found when two tests pass:
 
-1. **peak/mean > 3.5.** With pure white noise, the biggest of those 86,000 cells reaches only about 2.2–2.6, so 3.5 is comfortable. A 45 dB-Hz satellite scores around 21; 39 dB-Hz still scores about 7.
+1. **peak/mean > 3.5.** With pure white noise, the biggest of those 86,000 cells reaches only about 2.2–2.7, so 3.5 is comfortable. A 45 dB-Hz satellite scores around 25; 39 dB-Hz still scores about 7.
 2. **The 20 ms sum really averaged 20 independent milliseconds** (more on why in the war stories). I measure this from the spread of the noise cells: about 20 for white noise, and I reject anything below 5.
 
 Then I refine the Doppler between bins with a parabola through the three cells around the peak, convert the winning code phase into the absolute sample index of a code epoch (I call it `s_ref`), and send an `assign` message to a free tracking channel.
 
-Here's what a whole search looks like for PRN 3, plus the metric for all 32 PRNs (computed on my synthetic test recording):
+Here's what a whole search looks like for PRN 3, plus the metric for all 32 PRNs. Both are computed exactly the way the lab does it (two branches, rolled taps, 20 ms sums, the decider's metric) on my synthetic test recording:
 
-![Acquisition](gps_acquisition.svg)
+![Acquisition](gps_story_acquisition.svg)
 
-One bright cell in 86,000. That's a satellite.
+One dark cell in 86,000. That's a satellite.
 
 A full sweep through all 32 PRNs takes about 13 s in the lab (21 steps × 20 ms × 32 PRNs, minus the ones already tracked). The compact `gps_l1_despread` does it in about 5 s, because one Python block tests all 42 Doppler bins in one go. That's the price of being able to see every intermediate signal, and I think it's worth paying in a lab.
 
@@ -241,8 +241,8 @@ Here's what happens every 1 ms block of 2048 samples:
 3. **DLL (delay-locked loop).** Look at the triangle again. If the replica is perfectly centred, E and L sit symmetrically on both slopes and $|E| = |L|$. If the replica runs late, E climbs and L falls. The discriminator
    $$e = \tfrac12\,\frac{|E|-|L|}{|E|+|L|}$$
    turns that into an error in chips (on the ideal triangle it equals the offset exactly), and the code NCO is nudged by $0.3\,e$ per millisecond. Using magnitudes makes it blind to carrier phase; normalising makes it blind to signal strength.
-4. **FLL (frequency-locked loop).** Compare this millisecond's P with the last one. If the phasor has rotated, the frequency is off. The discriminator is $\Delta\varphi = \arctan(\text{cross}/\text{dot})$ of $P_k P_{k-1}^*$, and the frequency estimate moves by $0.05\,\Delta\varphi/(2\pi\cdot 1\,\text{ms})$. Using `atan` (not `atan2`) makes it ignore 180° jumps, so data-bit flips don't upset it. It can pull in errors of up to ±250 Hz, and the noise bandwidth works out to about 13 Hz.
-5. **Lock detector.** If $|P|^2/|N|^2$ (smoothed over about 50 ms) stays below 2 after the first half second, which means C/N0 below 30 dB-Hz, the channel says `[LOST]` and frees itself for the next satellite.
+4. **FLL (frequency-locked loop).** Compare this millisecond's P with the last one. If the phasor has rotated, the frequency is off. The discriminator is $\Delta\varphi = \arctan(\text{cross}/\text{dot})$ of $P_k P_{k-1}^*$, and the frequency estimate moves by $0.05\,\Delta\varphi/(2\pi\cdot 1\,\text{ms})$. Using `atan` (not `atan2`) makes it ignore 180° jumps, so data-bit flips don't upset it. It can pull in errors of up to ±250 Hz, and the noise bandwidth works out to about 13 Hz. The FLL runs alone only for the first 300 ms. After that a Costas PLL takes over, with the FLL as a weak assist, so the loop locks phase as well as frequency (war story 7 explains why).
+5. **Lock detector.** If $|P|^2/|N|^2$ (smoothed over about 50 ms) stays below 2 for a full second, which means C/N0 below 30 dB-Hz, the channel says `[LOST]` and frees itself for the next satellite.
 
 ### A lovely RTL-SDR coincidence: carrier aiding
 
@@ -258,11 +258,11 @@ Now, an RTL-SDR derives *both* its LO and its ADC clock from the same 28.8 MHz c
 
 The tracking EPB also outputs its prompt replica as a stream, and a **stock Multiply** forms `input × replica`. Notice that this removes the code but deliberately **not** the carrier. So each locked satellite appears on the spectrum as a line at *its own* Doppler, four satellites as four separate lines, instead of all piling up on 0 Hz (right on top of the DC notch).
 
-![Despread spectrum](gps_despread_spectrum.svg)
+![Despread spectrum](gps_story_despread_spectrum.svg)
 
-Top: the whole 2 MHz band before despreading, noise and nothing else, even though five satellites are in there (the red trace is where PRN 3 alone would sit, well under the floor). Bottom: the four channel outputs. Four lines, 12–18 dB tall.
+Top: the whole 2 MHz band before despreading, noise and nothing else, even though the satellites are in there (the red trace is where PRN 3 alone would sit, well under the floor). Bottom: the four channel outputs, computed through the same chain as the lab's Spectrum tab (22 kHz FIR, ÷32, 512-point Blackman-Harris). Four lines, 15–21 dB tall.
 
-You can even predict the height: in 250 Hz bins with a Blackman-Harris window, line height ≈ C/N0 − 27 dB. So 45 dB-Hz gives about 18 dB, and that's what I measured.
+You can even predict the height. A Blackman-Harris window has a noise bandwidth of about 2 bins, so with 125 Hz bins each bin holds 250 Hz of noise, and line height ≈ C/N0 − 24 dB. 45 dB-Hz should give 21 dB; I measured 20.9. The 39 dB-Hz satellite should give 15; I measured 14.6.
 
 ### C/N0, the stock way
 
@@ -276,7 +276,7 @@ Complex to Mag² on both, a Single Pole IIR on each, a Divide, an Add Const of �
 
 When I first ran the lab on a real pre-recorded GPS file, the Tracking tab was honestly the most satisfying screen in the whole project:
 
-- **The P constellation:** two tight, opposite clusters per channel. Those are the navigation bits! The pair slowly rotates, because the FLL locks frequency but not phase.
+- **The P constellation:** two tight, opposite clusters per channel. Those are the navigation bits! With the FLL alone the pair slowly rotates, because an FLL locks frequency but not phase. With the PLL (war story 7) they sit still on the I axis.
 - **Channel 0's P against time:** sharp ± jumps, every flat stretch a multiple of 20 ms long. Only GPS navigation data does that.
 - **|E|, |P|, |L|:** |P| on top, |E| ≈ |L| below it.
 - **The DLL error:** noise centred on zero on every channel.
@@ -301,7 +301,7 @@ The Navigation tab shows the bit-sync curves: one rounded peak per channel, righ
 
 ### Bit detection: compare, don't judge
 
-Here's a subtlety. Because the FLL locks frequency but not phase, P slowly rotates. I can't just ask "is this bit positive?", because "positive" keeps turning. So I use **differential detection**: compare each 20 ms sum $S_k$ with the previous one,
+Here's a subtlety. During the FLL pull-in P slowly rotates (an FLL locks frequency, not phase), and even the PLL can slip a half cycle on a weak signal. I can't just ask "is this bit positive?", because "positive" keeps turning. So I use **differential detection**: compare each 20 ms sum $S_k$ with the previous one,
 
 $$\text{Re}\{S_k\, S_{k-1}^*\}$$
 
@@ -383,7 +383,19 @@ Differential detection has a nasty property: misread one transition, and *every*
 
 Remember the D29\*/D30\* chaining from Part 5? It exists precisely for this. Each word is checked against the last two bits *as received* of the previous word, so after a polarity slip only the word containing the slip fails; everything after it decodes fine. The decoder now reads the polarity of every subframe from its own preamble and decodes whichever words pass. The GPS designers thought hard about this decades ago, and it still works.
 
-### 7. The smaller ones
+### 7. The smearing I caused myself (and the PLL that fixed it)
+
+On my live antenna, with weaker satellites (around 38–40 dB-Hz) and a dongle with no TCXO, the constellation kept smearing and slowly rotating. Part of that is simply what an FLL does: it locks frequency, not phase. But digging in, I found a shortcut of my own making it much worse. To save CPU, the carrier oscillator reused its phase table until the frequency estimate moved by 5 Hz, and it also advanced the phase with that *table* frequency. So the carrier removal could sit up to 5 Hz away from what the loop had measured, which is up to 900° of rotation every half second. Strong signals hid it.
+
+The fix had two parts. First, the phase now always advances with the exact frequency (the table is still cached for CPU, but the error inside one millisecond is at most 1.8° and never accumulates). Second, after the 300 ms FLL pull-in, the tracker now hands over to a proper **Costas PLL** (2nd order, 25 Hz) with a weak **FLL assist** (2 Hz). Costas means the discriminator, $\arctan(Q/I)$, ignores the 180° data-bit flips.
+
+I tested it on a synthetic recording built to look like my real setup: four satellites at 37–40 dB-Hz and an oscillator wandering 3 Hz rms. With the FLL alone, the phase drifted a median 14–161° per half second. With the PLL, 4–11°, and the share of P's power in Q fell to the noise floor. The constellation is now two tight dots on the I axis.
+
+One lesson worth keeping: my first PLL attempt used a 5–10 Hz FLL assist, and the weakest channel kept slipping cycles. At 37 dB-Hz the 1 ms FLL discriminator is very noisy, and a strong assist injects that noise straight into the PLL. Turning the assist down to 2 Hz fixed it. Loop design is a balancing act, and the right answer depends on your signal *and* your oscillator.
+
+I also made the lock detector more patient: a channel is only dropped after its C/N0 stays below 30 dB-Hz for a full second, so a short fade no longer kills it.
+
+### 8. The smaller ones
 
 - **Python's GIL:** six Python blocks share one interpreter lock and take turns. Processing 16 ms per tracker call instead of 1 ms made the whole lab about 4× faster.
 - **grcc and missing parameters:** add a parameter to an EPB but forget to write it into the `.grc`, and `grcc` generates `fll_narrow=,`. A syntax error. Write every parameter explicitly.
@@ -434,7 +446,7 @@ A few notes:
 
 There's a lot of room for improvement!
 
-- A **Costas PLL**, assisted by the FLL, to lock carrier *phase*. The constellation would become two fixed dots, and the bits could be read coherently (about 3 dB more robust than differential detection).
+- ~~A Costas PLL~~ Done (war story 7)! Next: use the phase lock to read the bits **coherently** (sign of I) instead of differentially, which is about 3 dB more robust.
 - Decode the **ephemeris** (subframes 2 and 3).
 - Compute **pseudoranges**, then a **position fix**.
 - Pin down the hier-block port-order rule across GRC versions.
