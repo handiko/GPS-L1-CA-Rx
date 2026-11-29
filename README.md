@@ -74,15 +74,17 @@ Plain boxes are stock blocks, double-bordered boxes are Python (EPBs), dashed fr
 
 Each GPS satellite transmits, on 1575.42 MHz (the L1 frequency), the product of three things:
 
-1. **The navigation message** $d(t)$: slow data at 50 bit/s. Orbit parameters, clock corrections, the time. One bit lasts 20 ms.
-2. **The C/A code** $c(t)$: a pattern of 1023 "chips", each +1 or −1, sent at 1.023 million chips per second. So the whole pattern lasts exactly 1 ms and then repeats, forever. Every satellite has its own pattern, called its PRN (pseudo-random noise) number, from 1 to 32.
+1. **The navigation message** $`d(t)`$: slow data at 50 bit/s. Orbit parameters, clock corrections, the time. One bit lasts 20 ms.
+2. **The C/A code** $`c(t)`$: a pattern of 1023 "chips", each +1 or −1, sent at 1.023 million chips per second. So the whole pattern lasts exactly 1 ms and then repeats, forever. Every satellite has its own pattern, called its PRN (pseudo-random noise) number, from 1 to 32.
 3. **The carrier** at 1575.42 MHz.
 
 The modulation is BPSK: the data bit flips the sign of the code, and the code flips the sign of the carrier. Written out in complex baseband, after my dongle has mixed 1575.42 MHz down to 0 Hz, one satellite looks like this:
 
-$$r[n] = A\; d[n]\; c(nT_s - \tau)\; e^{j(2\pi f_D n T_s + \varphi)} + w[n]$$
+```math
+r[n] = A\; d[n]\; c(nT_s - \tau)\; e^{j(2\pi f_D n T_s + \varphi)} + w[n]
+```
 
-where $\tau$ is how far the code is shifted (the *code phase*), $f_D$ is the frequency offset (satellite Doppler plus my dongle's own tuning error), and $w[n]$ is noise. I sample at 2.048 MS/s, which is a very deliberate choice: one code period is then exactly 2048 samples, about 2 samples per chip. That number will save us a lot of pain later.
+where $`\tau`$ is how far the code is shifted (the *code phase*), $`f_D`$ is the frequency offset (satellite Doppler plus my dongle's own tuning error), and $`w[n]`$ is noise. I sample at 2.048 MS/s, which is a very deliberate choice: one code period is then exactly 2048 samples, about 2 samples per chip. That number will save us a lot of pain later.
 
 Here is what the three layers look like:
 
@@ -90,13 +92,13 @@ Here is what the three layers look like:
 
 The top plot is one 20 ms data bit. The middle is 48 chips of PRN 3's code. The bottom is what's actually transmitted: the code, with every chip inverted from the moment the data bit flips.
 
-The codes themselves are **Gold codes**: each one is the XOR of two 10-stage linear-feedback shift registers, G1 ($1 + x^3 + x^{10}$) and G2 ($1 + x^2 + x^3 + x^6 + x^8 + x^9 + x^{10}$), with each PRN tapping G2 at a different place. My `ca_code()` function builds them exactly like that. (A nice sanity check from the spec: PRN 1 must start with `1100100000`. Mine does.)
+The codes themselves are **Gold codes**: each one is the XOR of two 10-stage linear-feedback shift registers, G1 ($`1 + x^3 + x^{10}`$) and G2 ($`1 + x^2 + x^3 + x^6 + x^8 + x^9 + x^{10}`$), with each PRN tapping G2 at a different place. My `ca_code()` function builds them exactly like that. (A nice sanity check from the spec: PRN 1 must start with `1100100000`. Mine does.)
 
 ### Why you can't see it
 
 Now the bad news. The spec guarantees only −128.5 dBm at the antenna. My dongle looks at 2.048 MHz of bandwidth, and thermal noise in that bandwidth (with the antenna's LNA setting the noise figure) is around −110 dBm. So the satellite sits about **18 dB below the noise**. Sixty times weaker.
 
-The GPS community prefers to talk in **C/N0** (carrier-to-noise density, in dB-Hz), because it doesn't depend on which bandwidth you happen to look in. A healthy satellite under open sky is around 42–48 dB-Hz. To get the SNR in a bandwidth $B$, you just subtract $10\log_{10} B$:
+The GPS community prefers to talk in **C/N0** (carrier-to-noise density, in dB-Hz), because it doesn't depend on which bandwidth you happen to look in. A healthy satellite under open sky is around 42–48 dB-Hz. To get the SNR in a bandwidth $`B`$, you just subtract $`10\log_{10} B`$:
 
 ![SNR in different bandwidths](gps_story_snr_ladder.svg)
 
@@ -114,11 +116,13 @@ On the left, the 50 bit/s data alone would stand 28 dB above the noise density, 
 
 ### One multiplication
 
-Suppose I somehow know the code phase $\tau$ and the frequency $f_D$ (finding them is Part 3). Then I make my own copy of the satellite's code, line it up, and multiply:
+Suppose I somehow know the code phase $`\tau`$ and the frequency $`f_D`$ (finding them is Part 3). Then I make my own copy of the satellite's code, line it up, and multiply:
 
-$$y[n] = r[n]\; c(nT_s - \hat\tau)\; e^{-j(2\pi \hat f_D n T_s)}$$
+```math
+y[n] = r[n]\; c(nT_s - \hat\tau)\; e^{-j(2\pi \hat f_D n T_s)}
+```
 
-If my copy is lined up, the signal part contains $c \cdot c$. And since every chip is ±1, $(+1)(+1) = +1$ and $(-1)(-1) = +1$. **The code cancels itself.** What's left is the slow 50 bit/s data on an almost constant phasor, squeezed back into about 100 Hz.
+If my copy is lined up, the signal part contains $`c \cdot c`$. And since every chip is ±1, $`(+1)(+1) = +1`$ and $`(-1)(-1) = +1`$. **The code cancels itself.** What's left is the slow 50 bit/s data on an almost constant phasor, squeezed back into about 100 Hz.
 
 The noise also gets multiplied by the ±1 pattern, but it has nothing to cancel against. White noise times a random ±1 sequence is still white noise, with the same power, still spread over 2 MHz.
 
@@ -126,18 +130,18 @@ That asymmetry is the entire magic. **The same multiplication concentrates the s
 
 ### Watching it add up
 
-The numerical version of "squeeze into a narrow band" is "add up a lot of samples". Over one code period ($N = 2048$ samples):
+The numerical version of "squeeze into a narrow band" is "add up a lot of samples". Over one code period ($`N = 2048`$ samples):
 
-- the signal part adds **coherently**: 2048 small pushes in the same direction, growing as $N$;
-- the noise adds as a **random walk**: growing only as $\sqrt N$.
+- the signal part adds **coherently**: 2048 small pushes in the same direction, growing as $`N`$;
+- the noise adds as a **random walk**: growing only as $`\sqrt N`$.
 
-So the SNR after summing is $N A^2/\sigma^2 = (C/N_0)\cdot T$. At 45 dB-Hz and $T = 1$ ms, that's $10^{4.5}\times 10^{-3} \approx 32$, or +15 dB. Here is that race, computed sample by sample:
+So the SNR after summing is $`N A^2/\sigma^2 = (C/N_0)\cdot T`$. At 45 dB-Hz and $`T = 1`$ ms, that's $`10^{4.5}\times 10^{-3} \approx 32`$, or +15 dB. Here is that race, computed sample by sample:
 
 ![Despreading in the time domain](gps_story_despread_time.svg)
 
 Look at the bottom panel. With the right code correctly lined up (thick black), the running sum climbs steadily to about 240. With the right code but 300 chips out of step (grey), or with a different satellite's code (dotted), the sum just wanders around inside the shaded noise envelope. That climbing black line is despreading. Everything else in this receiver exists to keep that line climbing.
 
-(You'll see two "processing gain" numbers quoted for GPS, and both are right. **30.1 dB** is $10\log_{10}(1023)$: chips per correlation period, the textbook figure. **33.1 dB** is what *my* receiver gains between its raw 2.048 MHz stream and the 1 ms sum. The extra 3 dB is because the RTL samples more noise bandwidth than the 1.023 Mchip/s signal really needs.)
+(You'll see two "processing gain" numbers quoted for GPS, and both are right. **30.1 dB** is $`10\log_{10}(1023)`$: chips per correlation period, the textbook figure. **33.1 dB** is what *my* receiver gains between its raw 2.048 MHz stream and the 1 ms sum. The extra 3 dB is because the RTL samples more noise bandwidth than the 1.023 Mchip/s signal really needs.)
 
 ### The catch: it has to line up
 
@@ -167,7 +171,9 @@ For each PRN, I need to try every code phase (2048 of them, at 2 samples per chi
 
 Correlation in time is multiplication in frequency. So instead of sliding my code across the signal 2048 times, I do:
 
-$$C[\tau] = \text{IFFT}\Big(\text{FFT}\{x\} \cdot \text{FFT}\{c\}^*\Big)$$
+```math
+C[\tau] = \text{IFFT}\Big(\text{FFT}\{x\} \cdot \text{FFT}\{c\}^*\Big)
+```
 
 One forward FFT, one multiply, one inverse FFT, and I have the correlation at **all 2048 code phases at once**. Because the code repeats every exactly 2048 samples, the circular correlation the FFT computes is exactly the right one. (This is why I insisted on 2.048 MS/s.)
 
@@ -175,9 +181,11 @@ One forward FFT, one multiply, one inverse FFT, and I have the correlation at **
 
 The usual way to test 42 Doppler bins is to mix the signal with 42 different oscillator frequencies. That would mean either 42 copies of the chain, or a Python block retuning an oscillator every 20 ms, which is exactly the kind of hidden magic I wanted to avoid.
 
-But look at the numbers: a 2048-point FFT at 2.048 MS/s has bins **exactly 1 kHz apart**. Shifting a signal by $m$ kHz just slides its spectrum by $m$ bins. So instead of shifting the signal, I can slide the *code's* spectrum the other way:
+But look at the numbers: a 2048-point FFT at 2.048 MS/s has bins **exactly 1 kHz apart**. Shifting a signal by $`m`$ kHz just slides its spectrum by $`m`$ bins. So instead of shifting the signal, I can slide the *code's* spectrum the other way:
 
-$$\Big|\text{IFFT}\big(\text{FFT}(x\, e^{-j2\pi m n/N}) \cdot C^*\big)\Big| = \Big|\text{IFFT}\big(\text{FFT}(x) \cdot \text{roll}(C^*, m)\big)\Big|$$
+```math
+\Big|\text{IFFT}\big(\text{FFT}(x\, e^{-j2\pi m n/N}) \cdot C^*\big)\Big| = \Big|\text{IFFT}\big(\text{FFT}(x) \cdot \text{roll}(C^*, m)\big)\Big|
+```
 
 Rolling an array is free. The Doppler search becomes "change the taps of a stock Multiply block". For the half-kHz bins I run a second, identical branch with a fixed −500 Hz mixer in front. Two branches × 21 rolls = 42 Doppler bins.
 
@@ -189,7 +197,7 @@ Everything in the dashed frame is stock: Signal Source (the fₒ oscillator), Mu
 
 ### Why sum 20 milliseconds?
 
-One millisecond is not enough to trust. The 1 ms correlation has noise spikes up to about 10× the average, and a 40 dB-Hz satellite is only a few times the average. So I add 20 consecutive milliseconds **non-coherently** (adding $|C|^2$, not $C$, so the unknown phase and any data-bit flip don't matter). Noise averages towards a flat floor; a real satellite keeps standing up.
+One millisecond is not enough to trust. The 1 ms correlation has noise spikes up to about 10× the average, and a 40 dB-Hz satellite is only a few times the average. So I add 20 consecutive milliseconds **non-coherently** (adding $`|C|^2`$, not $`C`$, so the unknown phase and any data-bit flip don't matter). Noise averages towards a flat floor; a real satellite keeps standing up.
 
 You can watch exactly this in the lab. There's a **park mode**: two sliders that pin the search to one PRN and one Doppler bin. Parked on PRN 3 at −1 kHz, the single 1 ms correlation shows a spike of about 30 among noise spikes up to about 10, while the 20 ms sum shows a clean spike of about 26 on a floor of about 1.3. Move the Doppler slider one step and the spike sinks into the floor. That's the frequency tolerance of the previous section, live on your screen.
 
@@ -232,27 +240,31 @@ So each tracking channel runs a feedback loop, once per millisecond: correlate, 
 
 Here's what happens every 1 ms block of 2048 samples:
 
-1. **Carrier wipe-off.** Multiply by $e^{-j(2\pi \hat f t + \theta)}$ to remove the current frequency estimate. This is a *numerically controlled oscillator* (NCO): a phase accumulator advanced by $\hat f$.
+1. **Carrier wipe-off.** Multiply by $`e^{-j(2\pi \hat f t + \theta)}`$ to remove the current frequency estimate. This is a *numerically controlled oscillator* (NCO): a phase accumulator advanced by $`\hat f`$.
 2. **Four correlators.** Multiply by four versions of the code and sum over the millisecond:
    - **P** (prompt): the replica where I think the code is;
    - **E** (early): half a chip ahead, which is one sample at 2.048 MS/s;
    - **L** (late): half a chip behind;
    - **N**: a *different* PRN's code at the same timing, which can only ever pick up noise. My noise reference.
-3. **DLL (delay-locked loop).** Look at the triangle again. If the replica is perfectly centred, E and L sit symmetrically on both slopes and $|E| = |L|$. If the replica runs late, E climbs and L falls. The discriminator
-   $$e = \tfrac12\,\frac{|E|-|L|}{|E|+|L|}$$
-   turns that into an error in chips (on the ideal triangle it equals the offset exactly), and the code NCO is nudged by $0.3\,e$ per millisecond. Using magnitudes makes it blind to carrier phase; normalising makes it blind to signal strength.
-4. **FLL (frequency-locked loop).** Compare this millisecond's P with the last one. If the phasor has rotated, the frequency is off. The discriminator is $\Delta\varphi = \arctan(\text{cross}/\text{dot})$ of $P_k P_{k-1}^*$, and the frequency estimate moves by $0.05\,\Delta\varphi/(2\pi\cdot 1\,\text{ms})$. Using `atan` (not `atan2`) makes it ignore 180° jumps, so data-bit flips don't upset it. It can pull in errors of up to ±250 Hz, and the noise bandwidth works out to about 13 Hz. The FLL runs alone only for the first 300 ms. After that a Costas PLL takes over, with the FLL as a weak assist, so the loop locks phase as well as frequency (war story 7 explains why).
-5. **Lock detector.** If $|P|^2/|N|^2$ (smoothed over about 50 ms) stays below 2 for a full second, which means C/N0 below 30 dB-Hz, the channel says `[LOST]` and frees itself for the next satellite.
+3. **DLL (delay-locked loop).** Look at the triangle again. If the replica is perfectly centred, E and L sit symmetrically on both slopes and $`|E| = |L|`$. If the replica runs late, E climbs and L falls. The discriminator
+   ```math
+   e = \tfrac12\,\frac{|E|-|L|}{|E|+|L|}
+   ```
+   turns that into an error in chips (on the ideal triangle it equals the offset exactly), and the code NCO is nudged by $`0.3\,e`$ per millisecond. Using magnitudes makes it blind to carrier phase; normalising makes it blind to signal strength.
+4. **FLL (frequency-locked loop).** Compare this millisecond's P with the last one. If the phasor has rotated, the frequency is off. The discriminator is $`\Delta\varphi = \arctan(\text{cross}/\text{dot})`$ of $`P_k P_{k-1}^*`$, and the frequency estimate moves by $`0.05\,\Delta\varphi/(2\pi\cdot 1\,\text{ms})`$. Using `atan` (not `atan2`) makes it ignore 180° jumps, so data-bit flips don't upset it. It can pull in errors of up to ±250 Hz, and the noise bandwidth works out to about 13 Hz. The FLL runs alone only for the first 300 ms. After that a Costas PLL takes over, with the FLL as a weak assist, so the loop locks phase as well as frequency (war story 7 explains why).
+5. **Lock detector.** If $`|P|^2/|N|^2`$ (smoothed over about 50 ms) stays below 2 for a full second, which means C/N0 below 30 dB-Hz, the channel says `[LOST]` and frees itself for the next satellite.
 
 ### A lovely RTL-SDR coincidence: carrier aiding
 
 The DLL has a surprisingly easy job, for a reason I find really elegant. The code rate the replica needs is
 
-$$r_c = 1.023\,\text{MHz}\cdot\Big(1 + \frac{\hat f}{f_{L1}}\Big)$$
+```math
+r_c = 1.023\,\text{MHz}\cdot\Big(1 + \frac{\hat f}{f_{L1}}\Big)
+```
 
 which is called **carrier aiding**: the frequency loop's estimate predicts how fast the code is drifting, so the DLL only has to correct a small leftover.
 
-Now, an RTL-SDR derives *both* its LO and its ADC clock from the same 28.8 MHz crystal. If that crystal is off by $\epsilon$, the carrier I see shifts by $-\epsilon f_{L1}$, and the code rate *in samples* shifts by exactly the same factor. Feed the measured $\hat f$ into the formula above and the crystal error cancels out of the code loop completely. In my tests with a 2 ppm crystal error (3.15 kHz at L1!), every satellite tracked without the DLL even noticing. A cost-saving single-crystal design ends up being a gift to GPS receivers.
+Now, an RTL-SDR derives *both* its LO and its ADC clock from the same 28.8 MHz crystal. If that crystal is off by $`\epsilon`$, the carrier I see shifts by $`-\epsilon f_{L1}`$, and the code rate *in samples* shifts by exactly the same factor. Feed the measured $`\hat f`$ into the formula above and the crystal error cancels out of the code loop completely. In my tests with a 2 ppm crystal error (3.15 kHz at L1!), every satellite tracked without the DLL even noticing. A cost-saving single-crystal design ends up being a gift to GPS receivers.
 
 ### The despread output, and why I keep the carrier
 
@@ -268,7 +280,9 @@ You can even predict the height. A Blackman-Harris window has a noise bandwidth 
 
 The **gps_cn0_meter** hier block turns P and N into a live strength readout, using only stock blocks:
 
-$$\text{C/N0} = 10\log_{10}\!\left(\frac{\overline{|P|^2}/\overline{|N|^2} - 1}{1\,\text{ms}}\right)$$
+```math
+\text{C/N0} = 10\log_{10}\!\left(\frac{\overline{|P|^2}/\overline{|N|^2} - 1}{1\,\text{ms}}\right)
+```
 
 Complex to Mag² on both, a Single Pole IIR on each, a Divide, an Add Const of −1, a floor so the log never sees zero, and a Log10 with +30. On the synthetic recording it read 44.5 / 39.1 / 41.2 / ~38 dB-Hz for satellites that were really 45 / 40 / 42 / 39. Not bad for nine stock blocks.
 
@@ -301,9 +315,11 @@ The Navigation tab shows the bit-sync curves: one rounded peak per channel, righ
 
 ### Bit detection: compare, don't judge
 
-Here's a subtlety. During the FLL pull-in P slowly rotates (an FLL locks frequency, not phase), and even the PLL can slip a half cycle on a weak signal. I can't just ask "is this bit positive?", because "positive" keeps turning. So I use **differential detection**: compare each 20 ms sum $S_k$ with the previous one,
+Here's a subtlety. During the FLL pull-in P slowly rotates (an FLL locks frequency, not phase), and even the PLL can slip a half cycle on a weak signal. I can't just ask "is this bit positive?", because "positive" keeps turning. So I use **differential detection**: compare each 20 ms sum $`S_k`$ with the previous one,
 
-$$\text{Re}\{S_k\, S_{k-1}^*\}$$
+```math
+\text{Re}\{S_k\, S_{k-1}^*\}
+```
 
 If it's positive, the bit didn't change; if it's negative, it flipped. A slow rotation of a few degrees per bit doesn't matter. Stock blocks again: Delay, Multiply Conjugate, Complex to Real, Multiply Const (−1), Binary Slicer (1 = flip), and a **Differential Encoder** (modulus 2), which is just a running XOR that turns "flipped / didn't flip" back into actual bits.
 
@@ -351,13 +367,13 @@ Things rarely work the first time. Here are the ones worth telling you about, be
 
 ### 1. The 17.5-minute crash
 
-My first real-dongle run crashed after exactly 17.5 minutes. The decider sends the trackers a sample index, and after $2^{31}$ samples (17.5 minutes at 2.048 MS/s) that number no longer fits in 32 bits. GNU Radio's `pmt.to_pmt()` turns a Python int into a C `long`, which is **32 bits on Windows** but 64 bits on Linux, where I had tested. Now it travels as a float, which is exact up to $2^{53}$ samples (about 140 years). Lesson: anything that counts samples will eventually overflow somewhere.
+My first real-dongle run crashed after exactly 17.5 minutes. The decider sends the trackers a sample index, and after $`2^{31}`$ samples (17.5 minutes at 2.048 MS/s) that number no longer fits in 32 bits. GNU Radio's `pmt.to_pmt()` turns a Python int into a C `long`, which is **32 bits on Windows** but 64 bits on Linux, where I had tested. Now it travels as a float, which is exact up to $`2^{53}`$ samples (about 140 years). Lesson: anything that counts samples will eventually overflow somewhere.
 
 ### 2. Every satellite found, every satellite lost
 
 The same run "acquired" every PRN from 1 to 32, each at peak/mean 9–15, and every channel reported `[LOST]` half a second later. Real satellites don't do that.
 
-The numbers gave it away. If the 20 ms sum averages 20 independent milliseconds, the noise max is about 2.5. But if something *identical* repeats every millisecond, the sum averages nothing, and the biggest of 86,000 cells reaches about $\ln(86000) \approx 11$, for any PRN. Interference that repeats every 1 ms or every 125 µs (USB 2.0's microframe period) does exactly that. I simulated it at +10 dB and got peak/mean 8–13 on every PRN, a near-perfect match.
+The numbers gave it away. If the 20 ms sum averages 20 independent milliseconds, the noise max is about 2.5. But if something *identical* repeats every millisecond, the sum averages nothing, and the biggest of 86,000 cells reaches about $`\ln(86000) \approx 11`$, for any PRN. Interference that repeats every 1 ms or every 125 µs (USB 2.0's microframe period) does exactly that. I simulated it at +10 dB and got peak/mean 8–13 on every PRN, a near-perfect match.
 
 Peak/mean alone had a blind spot, so I added the second test: measure how many independent milliseconds the sum really contained. White noise gives about 20; that interference gives about 1. Now it prints `[INTERFERENCE]` instead of lying. Lesson: a detection statistic is only as good as the noise model behind it.
 
@@ -387,7 +403,7 @@ Remember the D29\*/D30\* chaining from Part 5? It exists precisely for this. Eac
 
 On my live antenna, with weaker satellites (around 38–40 dB-Hz) and a dongle with no TCXO, the constellation kept smearing and slowly rotating. Part of that is simply what an FLL does: it locks frequency, not phase. But digging in, I found a shortcut of my own making it much worse. To save CPU, the carrier oscillator reused its phase table until the frequency estimate moved by 5 Hz, and it also advanced the phase with that *table* frequency. So the carrier removal could sit up to 5 Hz away from what the loop had measured, which is up to 900° of rotation every half second. Strong signals hid it.
 
-The fix had two parts. First, the phase now always advances with the exact frequency (the table is still cached for CPU, but the error inside one millisecond is at most 1.8° and never accumulates). Second, after the 300 ms FLL pull-in, the tracker now hands over to a proper **Costas PLL** (2nd order, 25 Hz) with a weak **FLL assist** (2 Hz). Costas means the discriminator, $\arctan(Q/I)$, ignores the 180° data-bit flips.
+The fix had two parts. First, the phase now always advances with the exact frequency (the table is still cached for CPU, but the error inside one millisecond is at most 1.8° and never accumulates). Second, after the 300 ms FLL pull-in, the tracker now hands over to a proper **Costas PLL** (2nd order, 25 Hz) with a weak **FLL assist** (2 Hz). Costas means the discriminator, $`\arctan(Q/I)`$, ignores the 180° data-bit flips.
 
 I tested it on a synthetic recording built to look like my real setup: four satellites at 37–40 dB-Hz and an oscillator wandering 3 Hz rms. With the FLL alone, the phase drifted a median 14–161° per half second. With the PLL, 4–11°, and the share of P's power in Q fell to the noise floor. The constellation is now two tight dots on the I axis.
 
